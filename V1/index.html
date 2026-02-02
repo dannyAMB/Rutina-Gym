@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rutina Full Body</title>
+
+<style>
+/* ===== BASE ===== */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+}
+
+.title {
+  background: #e06666;
+  color: white;
+  font-size: 32px;
+  font-weight: bold;
+  text-align: center;
+  padding: 20px;
+}
+
+/* ===== DESKTOP ===== */
+.grid-container {
+  padding: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  border: 2px solid #000;
+  padding: 10px;
+  text-align: center;
+}
+
+th {
+  background: #b4a7d6;
+}
+
+.table-img {
+  width: 70px;
+  border-radius: 8px;
+  cursor: zoom-in;
+  transition: all 0.3s ease;
+}
+
+/* ===== MOBILE ===== */
+.mobile-routine {
+  display: none;
+  padding: 1rem;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.exercise-card {
+  background: #fce5cd;
+  border: 2px solid #000;
+  border-radius: 14px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.exercise-card img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 0.5rem;
+  cursor: zoom-in;
+  transition: all 0.3s ease;
+}
+
+/* ===== IMAGE EXPAND INLINE ===== */
+.exercise-card img.expanded {
+  max-height: none;
+  height: auto;
+  transform: scale(1.05);
+  cursor: zoom-out;
+}
+
+.table-img.expanded {
+  width: 220px;
+  cursor: zoom-out;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .grid-container { display: none; }
+  .mobile-routine { display: block; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="title">Rutina Full Body</div>
+
+<!-- MOBILE -->
+<div class="mobile-routine" id="mobileRoutine"></div>
+
+<!-- DESKTOP -->
+<div class="grid-container">
+  <table>
+    <thead>
+      <tr>
+        <th>Ejercicio</th>
+        <th>Grupo</th>
+        <th>Series</th>
+        <th>Reps</th>
+        <th>Descanso</th>
+      </tr>
+    </thead>
+    <tbody id="desktopRoutine"></tbody>
+  </table>
+</div>
+
+<script>
+/* ===== DATA ===== */
+const rutina = [
+  { nombre:"Prensa o Sentadilla Smith", grupo:"Inferior", series:3, reps:"8 / 10 / 12", descanso:"2:30", img:"image_2090277104_0.jpg" },
+  { nombre:"Curl femoral", grupo:"Inferior", series:3, reps:"8 / 10 / 12", descanso:"2:30", img:"image_2090277104_1.jpg" },
+  { nombre:"Extensión de cuádriceps", grupo:"Inferior", series:3, reps:"8 / 10 / 12", descanso:"2:50", img:"image_2090277104_2.jpg" },
+  { nombre:"Aducción / Abducción", grupo:"Inferior", series:2, reps:"8 / 10", descanso:"1:50", img:"image_2090277104_3.jpg" },
+  { nombre:"Patada corredora en polea", grupo:"Inferior", series:3, reps:"8 / 10", descanso:"1:50", img:"image_2090277104_4.jpg" },
+  /*{ nombre:"Glúteo en rodillo", grupo:"Inferior", series:2, reps:"8 / 10", descanso:"1:50", img:"image_2090277104_5.jpg" },*/
+  { nombre:"Máquina pecho inclinado", grupo:"Superior", series:2, reps:"8 / 10", descanso:"2:50", img:"image_2090277104_6.jpg" },
+  { nombre:"Aperturas", grupo:"Superior", series:2, reps:"8 / 10", descanso:"2:50", img:"image_2090277104_7.jpg" },
+  { nombre:"Jalón en polea alta", grupo:"Superior", series:2, reps:"8 / 10", descanso:"2:50", img:"image_2090277104_8.jpg" },
+  { nombre:"Jalón en polea horizontal", grupo:"Superior", series:2, reps:"8 / 10", descanso:"2:50", img:"image_2090277104_9.jpg" },
+  { nombre:"Press militar", grupo:"Superior", series:2, reps:"8 / 10", descanso:"2:50", img:"image_2090277104_10.jpg" },
+  { nombre:"Extensión de tríceps", grupo:"Superior", series:2, reps:"8 / 10", descanso:"2:00", img:"triceps-polea.gif" },
+  { nombre:"Curl bíceps", grupo:"Superior", series:2, reps:"8 / 10", descanso:"2:00", img:"image_2090277104_12.jpg" },
+  { nombre:"Abdominales en polea", grupo:"Core", series:3, reps:"8 / 10 / 12", descanso:"2:50", img:"image_2090277104_13.jpg" }
+];
+
+/* ===== RENDER ===== */
+const mobile = document.getElementById("mobileRoutine");
+const desktop = document.getElementById("desktopRoutine");
+
+rutina.forEach(e => {
+  mobile.innerHTML += `
+    <div class="exercise-card">
+      <img src="../img/${e.img}" onclick="toggleImage(this)">
+      <h3>${e.nombre}</h3>
+      <p><strong>Series:</strong> ${e.series}</p>
+      <p><strong>Reps:</strong> ${e.reps}</p>
+      <p><strong>Descanso:</strong> ${e.descanso} min</p>
+    </div>
+  `;
+
+  desktop.innerHTML += `
+    <tr>
+      <td>
+        <img src="../img/${e.img}" class="table-img" onclick="toggleImage(this)">
+        <br>${e.nombre}
+      </td>
+      <td>${e.grupo}</td>
+      <td>${e.series}</td>
+      <td>${e.reps}</td>
+      <td>${e.descanso}</td>
+    </tr>
+  `;
+});
+
+/* ===== INLINE IMAGE TOGGLE ===== */
+function toggleImage(img) {
+  document.querySelectorAll(".expanded").forEach(i => {
+    if (i !== img) i.classList.remove("expanded");
+  });
+  img.classList.toggle("expanded");
+}
+</script>
+
+</body>
+</html>
