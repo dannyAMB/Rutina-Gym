@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login Google JS</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body { font-family: Arial; text-align: center; }
+    .view { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="login">
+    <h2>Login con Google</h2>
+    <div id="google-btn"></div>
+  </div>
+
+  <!-- VISTAS -->
+  <div id="admin" class="view">
+    <h1>Vista ADMIN 🔐</h1>
+
+       <button onclick="logout()">Logout</button>
+
+  </div>
+
+  <div id="user" class="view">
+    <h1>Vista USER 👤</h1>
+       <button onclick="logout()">Logout</button>
+
+  </div>
+
+  <div id="guest" class="view">
+    <h1>Vista GUEST 👀</h1>
+       <button onclick="logout()">Logout</button>
+
+  </div> 
+
+<script>
+  const CLIENT_ID = "171546887029-1ile1im4n0cs69h05o4vq7il2t3g0m8d.apps.googleusercontent.com";
+
+  // Inicializar Google Login
+  window.onload = () => {
+    google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      callback: handleLogin
+    });
+
+    google.accounts.id.renderButton(
+      document.getElementById("google-btn"),
+      { theme: "outline", size: "large" }
+    );
+  };
+
+  // Login callback
+  function handleLogin(response) {
+    const userData = parseJwt(response.credential);
+
+    // 🔥 SIMULAMOS respuesta de la API
+    let role = "guest";
+
+    if (userData.email.endsWith("danny.marmol@iudigital.edu.co")) {
+      role = "admin";
+      window.location.href = "V1/index.html";
+
+    } else {
+      role = "user";
+    }
+
+    const user = {
+      name: userData.name,
+      email: userData.email,
+      role
+    };
+
+    localStorage.setItem("user", JSON.stringify(user));
+    showView(role);
+  }
+
+  // Mostrar vista según rol
+  function showView(role) {
+    document.getElementById("login").style.display = "none";
+    document.querySelectorAll(".view").forEach(v => v.style.display = "none");
+
+    document.getElementById(role).style.display = "block";
+  }
+
+  // Decodificar JWT (Google ID Token)
+  function parseJwt(token) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(base64));
+  }
+
+  // Auto-login si hay sesión
+  const savedUser = JSON.parse(localStorage.getItem("user"));
+  if (savedUser) {
+    showView(savedUser.role);
+  }
+
+  function logout() {
+  localStorage.clear();
+
+  google.accounts.id.disableAutoSelect();
+
+  document.querySelectorAll(".view").forEach(v => v.style.display = "none");
+  document.getElementById("login").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
